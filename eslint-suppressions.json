@@ -1,0 +1,24 @@
+{
+  ".claude/hooks/file-size.js": {
+    "complexity": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 4
+    }
+  },
+  "main.js": {
+    "max-depth": {
+      "count": 1
+    },
+    "max-len": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  }
+}

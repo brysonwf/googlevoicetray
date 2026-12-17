@@ -626,7 +626,7 @@ function createTray() {
 ipcMain.on('update-unread-counts', (event, messagesCount, voicemailCount) => {
   const newMessagesReceived = messagesCount > 0 && previousMessagesCount === 0;
   previousMessagesCount = messagesCount;
-  previousVoicemailCount = voicemailCount;
+  previousVoicemailCount = require('./phone').voicemail(voicemailCount);
 
   if (!unreadCountsInitialized) {
     unreadCountsInitialized = true;
@@ -751,7 +751,7 @@ if (!gotTheLock) {
     loadSettings();
     createWindow();
     createChatWindow();
-    createTray();
+    createTray(); require('./phone').start(mainWindow, (tab) => showTabForAutoOpen && showTabForAutoOpen(tab));
   });
 }
 

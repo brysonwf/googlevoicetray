@@ -2,6 +2,8 @@
   "name": "google-voice-tray",
   "version": "2.0.0",
   "description": "Google Voice System Tray App",
+  "homepage": "https://github.com/brysonwf/googlevoicetray",
+  "author": "brysonwf",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -37,7 +39,9 @@
         "AppImage",
         "deb"
       ],
-      "category": "Utility"
+      "category": "Utility",
+      "maintainer": "brysonwf <brysonwf@users.noreply.github.com>",
+      "synopsis": "Google Voice with voicemail notifications"
     },
     "appImage": {
       "artifactName": "GoogleVoiceTray.AppImage"

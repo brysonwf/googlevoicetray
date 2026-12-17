@@ -2,8 +2,11 @@
 // (Bryson 2026-12-17: "install Google voice tray on Linux" (the Surface Duo), "It can be a reg icon",
 // "I just want to be able to see voicemail notifications").
 // - No tray to click there, so the window shows at launch; opening the app again brings it back (main.js
-//   'second-instance'). It adds itself to ~/.config/autostart so it keeps watching after a reboot.
+//   'second-instance'). The .deb's app icon passes --show. On that first launch it adds a systemd user service
+//   (google-voice-tray.service, --hidden) so it keeps watching after a reboot: OpenDuo's duo-shell starts
+//   background apps that way, not from ~/.config/autostart.
 // - On every Linux desktop: a notification when the unread voicemail count goes up; tapping it opens Voicemail.
+const { execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -16,17 +19,20 @@ let openTab = null;
 function isPhone() {
   if (process.platform !== 'linux') return false;
   const desk = `${process.env.XDG_CURRENT_DESKTOP || ''}:${process.env.XDG_SESSION_DESKTOP || ''}`;
-  return PHONE_SHELLS.test(desk) || process.argv.includes('--show') || process.env.GVT_SHOW === '1';
+  const flags = ['--show', '--hidden'].some((f) => process.argv.includes(f));
+  return PHONE_SHELLS.test(desk) || flags || process.env.GVT_SHOW === '1';
 }
 
 function autostart() {
-  const dir = path.join(os.homedir(), '.config', 'autostart');
-  const file = path.join(dir, 'google-voice-tray.desktop');
+  const dir = path.join(os.homedir(), '.config', 'systemd', 'user');
+  const file = path.join(dir, 'google-voice-tray.service');
   if (fs.existsSync(file)) return;
   const exec = process.env.APPIMAGE || process.execPath;
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=Google Voice Tray\nExec="${exec}" --hidden\n` +
-    'X-GNOME-Autostart-enabled=true\n');
+  fs.writeFileSync(file, '[Unit]\nDescription=Google Voice Tray in the background (voicemail notifications)\n\n' +
+    `[Service]\nExecStart="${exec}" --hidden --ozone-platform-hint=auto\nRestart=on-failure\nRestartSec=10\n\n` +
+    '[Install]\nWantedBy=default.target\n');
+  execFile('systemctl', ['--user', 'enable', 'google-voice-tray.service'], (e) => e && console.error('autostart:', e.message));
 }
 
 function start(win, open) {

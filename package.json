@@ -41,14 +41,19 @@
       ],
       "category": "Utility",
       "maintainer": "brysonwf <brysonwf@users.noreply.github.com>",
-      "synopsis": "Google Voice with voicemail notifications"
+      "synopsis": "Google Voice with voicemail notifications",
+      "executableArgs": [
+        "--show",
+        "--ozone-platform-hint=auto"
+      ]
     },
     "appImage": {
       "artifactName": "GoogleVoiceTray.AppImage"
     },
     "files": [
       "main.js",
-      "preload.js"
+      "preload.js",
+      "phone.js"
     ]
   },
   "devDependencies": {

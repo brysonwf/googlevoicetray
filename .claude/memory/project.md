@@ -12,3 +12,11 @@ Google Voice Tray = Electron system-tray wrapper for Google Voice (Windows mainl
 - Repo: github.com/brysonwf/googlevoicetray.
 
 Portfolio: Bryson's portfolio desktop at altbryson.com (repo Projects/altbryson) recreates this app. The three tray icons sit in its dock with demo Messages/Voicemail/Chat screens and the same right-click menu, and every screen links to this repo so visitors can download it. If the app's icons, menu or screens change, update that demo too.
+
+**Linux phones (2026-12-17, Bryson: "install Google voice tray on Linux" = the Surface Duo; "It can be a reg icon"; "I just
+want to be able to see voicemail notifications"):** `phone.js` = no tray there, so the app icon (`--show`) opens the window,
+a notification pops when unread voicemails go up (tap = Voicemail tab), and the first launch writes + enables
+`~/.config/systemd/user/google-voice-tray.service` (`--hidden`; OpenDuo's duo-shell starts background apps as systemd user
+services, not ~/.config/autostart; duo-shell is also the notification server). Build in WSL: copy the repo to ~/gvt,
+`npm ci`, `npx electron-builder --linux deb --arm64` (69 MB). Installed on the Duo 2026-12-17; Bryson signs in himself.
+build.files must list every main-process file (phone.js was missing once: "Cannot find module './phone'").

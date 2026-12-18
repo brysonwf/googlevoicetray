@@ -25,7 +25,8 @@ const MOBILE_VIEWPORT = { width: 375, height: 667 };
 const CHAT_VIEWPORT = { width: MOBILE_VIEWPORT.width * 2, height: MOBILE_VIEWPORT.height };
 const TASKBAR_CLEARANCE = 8;
 const SCREEN_EDGE_CLEARANCE = 12;
-const IPHONE_SE_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+// The narrow window keeps a phone-sized viewport but a DESKTOP browser identity: Google Voice's website only places
+// calls for desktop browsers (as an iPhone it expects the iOS app, and Call did nothing; Bryson 2026-12-17).
 const CHAT_DESKTOP_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const MIN_WINDOW_HEIGHT = 320;
 
@@ -275,10 +276,6 @@ async function enableMobileDeviceMode(window) {
       enabled: true,
       maxTouchPoints: 5
     });
-    await debuggerProtocol.sendCommand('Emulation.setUserAgentOverride', {
-      userAgent: IPHONE_SE_USER_AGENT,
-      platform: 'iPhone'
-    });
   } catch (error) {
     console.warn('Mobile device emulation is unavailable; using the mobile viewport instead.', error.message);
     if (debuggerProtocol.isAttached()) debuggerProtocol.detach();
@@ -327,7 +324,7 @@ function createWindow() {
     }
   });
 
-  mainWindow.webContents.setUserAgent(IPHONE_SE_USER_AGENT);
+  mainWindow.webContents.setUserAgent(CHAT_DESKTOP_USER_AGENT);
   mainWindow.loadURL('https://voice.google.com/');
   Promise.race([
     enableMobileDeviceMode(mainWindow),

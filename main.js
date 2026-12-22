@@ -23,6 +23,11 @@ const traySettings = {
 
 const MOBILE_VIEWPORT = { width: 375, height: 667 };
 const CHAT_VIEWPORT = { width: MOBILE_VIEWPORT.width * 2, height: MOBILE_VIEWPORT.height };
+// Windows: a drawer above the tray. Linux: a normal window with a title bar, to move, resize and close.
+const WINDOW_STYLE = process.platform === 'linux'
+  ? { resizable: true, frame: true, minWidth: 320, minHeight: 480 }
+  : { resizable: false, frame: false, alwaysOnTop: true };
+const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fvoice.google.com%2F';
 const TASKBAR_CLEARANCE = 8;
 const SCREEN_EDGE_CLEARANCE = 12;
 // The narrow window keeps a phone-sized viewport but a DESKTOP browser identity: Google Voice's website only places
@@ -306,9 +311,7 @@ function createWindow() {
     width: MOBILE_VIEWPORT.width,
     height: MOBILE_VIEWPORT.height,
     useContentSize: true,
-    resizable: false,
-    frame: false,
-    alwaysOnTop: true,
+    ...WINDOW_STYLE,
     show: false,
     autoHideMenuBar: true,
     title: "Google Voice",
@@ -325,6 +328,10 @@ function createWindow() {
   });
 
   mainWindow.webContents.setUserAgent(CHAT_DESKTOP_USER_AGENT);
+  // Signed out, Google Voice shows its sales page: the sign-in page instead. Once: an account without Voice ends there too.
+  mainWindow.webContents.once('did-navigate', (_event, url) => {
+    if (new URL(url).hostname === 'workspace.google.com') mainWindow.loadURL(SIGN_IN_URL);
+  });
   mainWindow.loadURL('https://voice.google.com/');
   Promise.race([
     enableMobileDeviceMode(mainWindow),
@@ -383,9 +390,7 @@ function createChatWindow() {
     width: CHAT_VIEWPORT.width,
     height: CHAT_VIEWPORT.height,
     useContentSize: true,
-    resizable: false,
-    frame: false,
-    alwaysOnTop: true,
+    ...WINDOW_STYLE,
     show: false,
     autoHideMenuBar: true,
     title: 'Google Chat',

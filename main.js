@@ -620,6 +620,16 @@ function createTray() {
   }
 }
 
+// The pages report their counts every second. An icon is drawn again only when its count changed: on Linux every redraw
+// is a new picture for the panel and an error in the log.
+const shownCounts = new WeakMap();
+function showCount(tray, count, createIcon, tooltip) {
+  if (shownCounts.get(tray) === count) return;
+  shownCounts.set(tray, count);
+  tray.setImage(createIcon(count));
+  tray.setToolTip(tooltip);
+}
+
 ipcMain.on('update-unread-counts', (event, messagesCount, voicemailCount) => {
   const newMessagesReceived = messagesCount > 0 && previousMessagesCount === 0;
   previousMessagesCount = messagesCount;
@@ -633,30 +643,21 @@ ipcMain.on('update-unread-counts', (event, messagesCount, voicemailCount) => {
 
   // Update Messages Icon
   if (messagesTray) {
-    messagesTray.setImage(createDynamicIcon(messagesCount));
-    if (messagesCount > 0) {
-      messagesTray.setToolTip(`Google Voice - Messages: ${messagesCount} unread`);
-    } else {
-      messagesTray.setToolTip('Google Voice - Messages');
-    }
+    showCount(messagesTray, messagesCount, createDynamicIcon,
+      messagesCount > 0 ? `Google Voice - Messages: ${messagesCount} unread` : 'Google Voice - Messages');
   }
 
   // Update Voicemail Icon
   if (voicemailTray) {
-    voicemailTray.setImage(createTriangleIcon(voicemailCount));
-    if (voicemailCount > 0) {
-      voicemailTray.setToolTip(`Google Voice - Voicemail: ${voicemailCount} unread`);
-    } else {
-      voicemailTray.setToolTip('Google Voice - Voicemail');
-    }
+    showCount(voicemailTray, voicemailCount, createTriangleIcon,
+      voicemailCount > 0 ? `Google Voice - Voicemail: ${voicemailCount} unread` : 'Google Voice - Voicemail');
   }
 });
 
 ipcMain.on('update-chat-unread-count', (event, unreadCount) => {
   if (!chatTray) return;
 
-  chatTray.setImage(createChatIcon(unreadCount));
-  chatTray.setToolTip(unreadCount > 0 ? 'Google Chat: unread messages' : 'Google Chat');
+  showCount(chatTray, unreadCount, createChatIcon, unreadCount > 0 ? 'Google Chat: unread messages' : 'Google Chat');
 });
 
 ipcMain.on('top-resize-start', (event, screenY) => {

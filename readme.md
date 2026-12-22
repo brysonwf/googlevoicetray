@@ -1,88 +1,50 @@
-# Google Voice System Tray App
+# Google Voice Tray
 
-A lightweight, cross-platform system tray wrapper for Google Voice built with Electron. Available for **Windows**, **macOS**, and **Linux**. The application runs quietly in your system tray with **dual independent tray icons** — one for Messages and one for Voicemail. Persists your Google authentication session and dynamically updates tray icon colors based on unread messages/voicemails.
+Google Voice in the system tray, with a light for unread messages and voicemail. Built with Electron, for Windows, macOS and Linux,
+and for Linux phones. It shows Google's own website and keeps you signed in. Not made by or connected with Google.
 
----
+## What it does
 
-## Key Features
+- **Three tray icons**, each of which you can turn off (one always stays):
+  - a circle for messages: green with unread ones, grey without
+  - an upside-down triangle for voicemail: the same colors
+  - Google Chat, which opens Chat in its own, wider window
+- **Click an icon** and Google Voice opens on that tab, in a narrow phone-shaped window (375 x 667) next to the tray. Click again to
+  hide it.
+- **Right-click an icon** to choose which icons show, turn "Auto-open on new messages" on or off, or quit.
+- **Calls** work in the narrow window.
+- **Photos and videos:** click one and the window grows to fit it, then shrinks back.
+- Google Voice's single-key shortcuts are off, so typing never triggers one by accident.
+- Only one copy runs at a time.
 
-* **Cross-Platform Support:** Works on Windows, macOS, and Linux
-* **Dual System Tray Icons:** Two separate icons in your system tray, each with independent functionality:
-  * **Messages Icon** — Circle icon showing unread message count
-  * **Voicemail Icon** — Upside-down triangle icon showing unread voicemail count
-* **Smart Navigation:** Click either icon to open Google Voice and automatically navigate to the corresponding tab (Messages or Voicemail)
-* **Dynamic Icon Status:** Real-time icon color updates without external icon file dependencies:
-  * **Grey:** Zero unread items
-  * **Bright Green (`#00C853`):** Active unread items
-* **Single Instance Locking:** Prevents multiple copies of the application from running simultaneously.
-* **Smart DOM Polling:** Automatically queries Google Voice UI every second, separately counting `Messages` and `Voicemail` unread items.
-* **Session Persistence:** Saves your Google Voice login session across computer restarts.
-* **Context Menus:** Right-click a tray icon to open its window, change icon visibility, configure auto-open, or quit the app.
-* **Configurable Tray Icons:** Google Voice, Google Messages, and Google Chat icons can be turned off individually; at least one icon must remain enabled.
-* **iPhone SE Layout:** Opens Google Voice with a 375x667 content viewport so its narrow responsive layout is used without changing browser compatibility.
-* **Tray Positioning:** Places the window in the bottom-right corner of the display containing the tray icon, with a small clearance above the taskbar.
+**On Linux** you also get a notification for each new voicemail; tap it to open Voicemail.
 
-The app uses a frameless window with a custom drawer edge, shadow, and rounded corners. It is fixed-size and controlled from the system tray.
+**On a Linux phone** (Phosh, Plasma Mobile, OpenDuo) it is a normal app instead of a tray icon. After the first start it also runs in
+the background from login, so voicemail notifications arrive.
 
----
+## Get it
 
-## Tray Icons
+**Windows:** download [`GoogleVoiceTray.exe`](GoogleVoiceTray.exe) from this repository and run it. There is nothing to install.
 
-### Messages Icon (Circle)
-```
-  ●       (filled circle when unread)
-```
-Shows unread message count. Click to open Messages tab.
+**macOS and Linux:** build it, on that system.
 
-### Voicemail Icon (Upside-down Triangle)
-```
-  ▽       (filled triangle when unread)
-```
-Shows unread voicemail count. Click to open Voicemail tab.
+## Build
 
----
+You need Node.js 18 or newer.
 
-## Project Structure
-
-```text
-google-voice-tray/
-├── main.js          # Core Electron main process & dual tray logic
-├── preload.js       # Context bridge for secure IPC communication
-├── package.json     # Node project & electron-builder configuration
-└── README.md        # Project documentation
-```
-
----
-
-## Build & Installation
-
-### Prerequisites
-- Node.js v18+ and npm installed
-- Run `npm install` to install dependencies
-
-### Build Commands
-
-**Build for current platform:**
 ```bash
-npm run dist
+npm install
+npm start               # run it without building
+npm run dist:win        # dist/GoogleVoiceTray.exe
+npm run dist:mac        # dist/GoogleVoiceTray.dmg and a .zip
+npm run dist:linux      # dist/GoogleVoiceTray.AppImage and a .deb
 ```
 
-**Build for specific platforms:**
-```bash
-npm run dist:win      # Windows (portable EXE)
-npm run dist:mac      # macOS (DMG + ZIP)
-npm run dist:linux    # Linux (AppImage + DEB)
-```
+## Files
 
-### Output Files
-- **Windows:** `dist/GoogleVoiceTray.exe` (portable executable)
-- **macOS:** `dist/GoogleVoiceTray.dmg` and `dist/GoogleVoiceTray.zip`
-- **Linux:** `dist/GoogleVoiceTray.AppImage` and `dist/GoogleVoiceTray.deb`
-
-### Running Locally
-```bash
-npm start
-```
-
-### Note on Cross-Platform Building
-You can only build for your current OS from Windows. To build for macOS or Linux, run the build commands on those respective operating systems. However, you can commit these updated build configurations so anyone on macOS or Linux can run the builds.
+| File | What |
+|---|---|
+| `main.js` | the windows, the tray icons and the unread counts |
+| `phone.js` | Linux: voicemail notifications, and how it behaves on a phone |
+| `preload.js` | the bridge between Google's page and the app |
+| `tools/` | [test scripts](tools/README.md) |

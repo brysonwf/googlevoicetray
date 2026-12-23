@@ -365,6 +365,7 @@ function createWindow() {
 
 function positionWindowNearTray(window, tray) {
   if (!window || !tray) return;
+  if (process.platform === 'linux') return; // a normal window: the desktop places it
 
   const trayBounds = tray.getBounds();
   const display = screen.getDisplayNearestPoint({

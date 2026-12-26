@@ -9,7 +9,7 @@ Electron tray app that shows Google's own Voice and Chat pages. Features, files 
 
 ## How it works
 - Icons are drawn in code (no icon files): circle = Messages, upside-down triangle = Voicemail, square = Chat. Grey #808080 with
-  nothing unread, green with something unread (#00C853 in the code; see [[open-items]]).
+  nothing unread, green with something unread (#00C853).
 - Voice window: 375x667, no frame, bottom right above the taskbar; drag its top edge to change the height. Chat window: twice
   as wide. On Linux both are normal windows with a title bar, placed by the desktop (2026-12-22).
 - An icon is redrawn only when its count changes (2026-12-22): on Linux every redraw put an error in the log.
@@ -28,6 +28,9 @@ Electron tray app that shows Google's own Voice and Chat pages. Features, files 
 - **Attachments grow the window** (2026-11-01): clicking a photo or video of 60 px or more grows it to fit, up to 95% of the screen.
   It shrinks back when no picture covers 40% of the window, or when the window hides.
 - **Linux phones** (2026-12-17): a normal app icon instead of a tray, and voicemail notifications. How it works: top of `phone.js`.
+
+- **Icon pixels go in as blue, green, red, alpha, colors multiplied by the alpha** (2026-12-26): written as red, green, blue, the green
+  came out as #53C800 with yellow edges on Windows and Linux. Paint through `paintPixel`; check with `tools/compare-icons.js`.
 
 ## Build lessons
 - `build.files` in `package.json` must list every main-process file. `phone.js` was missing once: "Cannot find module './phone'".

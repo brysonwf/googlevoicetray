@@ -9,8 +9,6 @@ the owner.
 
 - **Linux window from `icon-redraw`** (merged 2026-12-26): not tested on Linux since the merge. On Windows the redraw and sign-in changes
   were tested signed out with an empty profile; signed in is not tested.
-- **Unread green is off on Windows**: the code asks for #00C853, but Electron reads the bytes as blue-green-red and draws #53C800, a
-  yellower green (seen 2026-12-26). Show the owner both greens before changing it.
 - **Chat dot on a real unread chat** (since 2026-11-01): with nothing unread it is correctly grey; green is not verified. When a
   chat arrives, run `tools/inspect-unread.js` to see Chat's real label.
 - **Unread threads at the top of the Voice list** (2026-10-21, 2a39dcb): not tested on the real site. The selectors in `customCSS`

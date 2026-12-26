@@ -91,6 +91,12 @@ const customCSS = `
   }
 `;
 
+// Electron reads raw icon pixels as blue, green, red, alpha, with the colors already multiplied by the alpha.
+function paintPixel(buffer, idx, [r, g, b], alpha) {
+  [b, g, r].forEach((value, i) => { buffer[idx + i] = Math.round(value * alpha / 255); });
+  buffer[idx + 3] = alpha;
+}
+
 function createDynamicIcon(count) {
   const width = 16;
   const height = 16;
@@ -117,10 +123,7 @@ function createDynamicIcon(count) {
         if (dist > radius - 1) {
           alpha = Math.round((radius - dist) * 255);
         }
-        buffer[idx] = r;
-        buffer[idx + 1] = g;
-        buffer[idx + 2] = b;
-        buffer[idx + 3] = alpha;
+        paintPixel(buffer, idx, [r, g, b], alpha);
       }
     }
   }
@@ -141,10 +144,7 @@ function createChatIcon(unreadCount = 0) {
       const edgeDistance = Math.min(x - 1, y - 1, width - 2 - x, height - 2 - y);
       if (edgeDistance >= 0) {
         const idx = (y * width + x) * 4;
-        buffer[idx] = color.r;
-        buffer[idx + 1] = color.g;
-        buffer[idx + 2] = color.b;
-        buffer[idx + 3] = 255;
+        paintPixel(buffer, idx, [color.r, color.g, color.b], 255);
       }
     }
   }
@@ -194,10 +194,7 @@ function createTriangleIcon(count) {
             alpha = Math.round((maxX - x + 1) * 255);
           }
           
-          buffer[idx] = r;
-          buffer[idx + 1] = g;
-          buffer[idx + 2] = b;
-          buffer[idx + 3] = Math.min(alpha, 255);
+          paintPixel(buffer, idx, [r, g, b], Math.min(alpha, 255));
         }
       }
     }

@@ -23,6 +23,11 @@ const traySettings = {
 
 const MOBILE_VIEWPORT = { width: 375, height: 667 };
 const CHAT_VIEWPORT = { width: MOBILE_VIEWPORT.width * 2, height: MOBILE_VIEWPORT.height };
+// Windows: a drawer above the tray. Linux: a normal window with a title bar, to move, resize and close.
+const WINDOW_STYLE = process.platform === 'linux'
+  ? { resizable: true, frame: true, minWidth: 320, minHeight: 480 }
+  : { resizable: false, frame: false, alwaysOnTop: true };
+const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fvoice.google.com%2F';
 const TASKBAR_CLEARANCE = 8;
 const SCREEN_EDGE_CLEARANCE = 12;
 // The narrow window keeps a phone-sized viewport but a DESKTOP browser identity: Google Voice's website only places
@@ -306,9 +311,7 @@ function createWindow() {
     width: MOBILE_VIEWPORT.width,
     height: MOBILE_VIEWPORT.height,
     useContentSize: true,
-    resizable: false,
-    frame: false,
-    alwaysOnTop: true,
+    ...WINDOW_STYLE,
     show: false,
     autoHideMenuBar: true,
     title: "Google Voice",
@@ -325,6 +328,10 @@ function createWindow() {
   });
 
   mainWindow.webContents.setUserAgent(CHAT_DESKTOP_USER_AGENT);
+  // Signed out, Google Voice shows its sales page: the sign-in page instead. Once: an account without Voice ends there too.
+  mainWindow.webContents.once('did-navigate', (_event, url) => {
+    if (new URL(url).hostname === 'workspace.google.com') mainWindow.loadURL(SIGN_IN_URL);
+  });
   mainWindow.loadURL('https://voice.google.com/');
   Promise.race([
     enableMobileDeviceMode(mainWindow),
@@ -358,6 +365,7 @@ function createWindow() {
 
 function positionWindowNearTray(window, tray) {
   if (!window || !tray) return;
+  if (process.platform === 'linux') return; // a normal window: the desktop places it
 
   const trayBounds = tray.getBounds();
   const display = screen.getDisplayNearestPoint({
@@ -383,9 +391,7 @@ function createChatWindow() {
     width: CHAT_VIEWPORT.width,
     height: CHAT_VIEWPORT.height,
     useContentSize: true,
-    resizable: false,
-    frame: false,
-    alwaysOnTop: true,
+    ...WINDOW_STYLE,
     show: false,
     autoHideMenuBar: true,
     title: 'Google Chat',
@@ -620,6 +626,16 @@ function createTray() {
   }
 }
 
+// The pages report their counts every second. An icon is drawn again only when its count changed: on Linux every redraw
+// is a new picture for the panel and an error in the log.
+const shownCounts = new WeakMap();
+function showCount(tray, count, createIcon, tooltip) {
+  if (shownCounts.get(tray) === count) return;
+  shownCounts.set(tray, count);
+  tray.setImage(createIcon(count));
+  tray.setToolTip(tooltip);
+}
+
 ipcMain.on('update-unread-counts', (event, messagesCount, voicemailCount) => {
   const newMessagesReceived = messagesCount > 0 && previousMessagesCount === 0;
   previousMessagesCount = messagesCount;
@@ -633,30 +649,21 @@ ipcMain.on('update-unread-counts', (event, messagesCount, voicemailCount) => {
 
   // Update Messages Icon
   if (messagesTray) {
-    messagesTray.setImage(createDynamicIcon(messagesCount));
-    if (messagesCount > 0) {
-      messagesTray.setToolTip(`Google Voice - Messages: ${messagesCount} unread`);
-    } else {
-      messagesTray.setToolTip('Google Voice - Messages');
-    }
+    showCount(messagesTray, messagesCount, createDynamicIcon,
+      messagesCount > 0 ? `Google Voice - Messages: ${messagesCount} unread` : 'Google Voice - Messages');
   }
 
   // Update Voicemail Icon
   if (voicemailTray) {
-    voicemailTray.setImage(createTriangleIcon(voicemailCount));
-    if (voicemailCount > 0) {
-      voicemailTray.setToolTip(`Google Voice - Voicemail: ${voicemailCount} unread`);
-    } else {
-      voicemailTray.setToolTip('Google Voice - Voicemail');
-    }
+    showCount(voicemailTray, voicemailCount, createTriangleIcon,
+      voicemailCount > 0 ? `Google Voice - Voicemail: ${voicemailCount} unread` : 'Google Voice - Voicemail');
   }
 });
 
 ipcMain.on('update-chat-unread-count', (event, unreadCount) => {
   if (!chatTray) return;
 
-  chatTray.setImage(createChatIcon(unreadCount));
-  chatTray.setToolTip(unreadCount > 0 ? 'Google Chat: unread messages' : 'Google Chat');
+  showCount(chatTray, unreadCount, createChatIcon, unreadCount > 0 ? 'Google Chat: unread messages' : 'Google Chat');
 });
 
 ipcMain.on('top-resize-start', (event, screenY) => {

@@ -17,7 +17,7 @@ and for Linux phones. It shows Google's own website and keeps you signed in. Not
 - Google Voice's single-key shortcuts are off, so typing never triggers one by accident.
 - Only one copy runs at a time.
 
-**On Linux** you also get a notification for each new voicemail; tap it to open Voicemail.
+**On Linux** the windows are normal ones with a title bar, placed by the desktop, that you can move and resize. You also get a notification for each new voicemail; tap it to open Voicemail.
 
 **On a Linux phone** (Phosh, Plasma Mobile, OpenDuo) it is a normal app instead of a tray icon. After the first start it also runs in
 the background from login, so voicemail notifications arrive.

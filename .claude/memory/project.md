@@ -9,9 +9,11 @@ Electron tray app that shows Google's own Voice and Chat pages. Features, files 
 
 ## How it works
 - Icons are drawn in code (no icon files): circle = Messages, upside-down triangle = Voicemail, square = Chat. Grey #808080 with
-  nothing unread, green #00C853 with something unread.
+  nothing unread, green with something unread (#00C853 in the code; see [[open-items]]).
 - Voice window: 375x667, no frame, bottom right above the taskbar; drag its top edge to change the height. Chat window: twice
-  as wide.
+  as wide. On Linux both are normal windows with a title bar, placed by the desktop (2026-12-22).
+- An icon is redrawn only when its count changes (2026-12-22): on Linux every redraw put an error in the log.
+- Signed out, Google Voice shows its sales page, so the app opens Google's sign-in page instead, once.
 - Scripts injected by `main.js` read the unread counts from each page every second; `window.__gvtCheckUnread()` runs one check now.
 
 ## Decisions (keep these)

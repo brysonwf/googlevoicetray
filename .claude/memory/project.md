@@ -1,22 +1,34 @@
 ---
 name: project
-description: What googlevoicetray is, its stack, hosting/deploy and repo location, and how it appears on the altbryson portfolio
+description: How googlevoicetray works, the design decisions behind it with their dates and reasons, and build lessons
 metadata:
   type: project
 ---
-Google Voice Tray = Electron system-tray wrapper for Google Voice (Windows mainly; mac/Linux builds are configured). See readme.md for features and build commands.
+Electron tray app that shows Google's own Voice and Chat pages. Features, files and build commands: `readme.md`. Test scripts:
+`tools/README.md`. Open work: [[open-items]].
 
-- Three tray icons drawn in code (no icon files): circle = Messages, upside-down triangle = Voicemail, square = Google Chat. Grey #808080 at 0 unread, green #00C853 when unread. Clicking toggles a fixed 375x667 frameless window bottom-right above the taskbar. Right-click menu: Open…, Auto-open on new messages, show/hide each icon (at least one must stay on), Quit App.
-- The Chat window loads chat.google.com with a desktop user agent; Voice uses a narrow iPhone-SE-sized viewport.
-- Build: `npm run dist` → dist/GoogleVoiceTray.exe (portable).
-- Repo: github.com/brysonwf/googlevoicetray.
+## How it works
+- Icons are drawn in code (no icon files): circle = Messages, upside-down triangle = Voicemail, square = Chat. Grey #808080 with
+  nothing unread, green #00C853 with something unread.
+- Voice window: 375x667, no frame, bottom right above the taskbar; drag its top edge to change the height. Chat window: twice
+  as wide.
+- Scripts injected by `main.js` read the unread counts from each page every second; `window.__gvtCheckUnread()` runs one check now.
 
-Portfolio: Bryson's portfolio desktop at altbryson.com (repo Projects/altbryson) recreates this app. The three tray icons sit in its dock with demo Messages/Voicemail/Chat screens and the same right-click menu, and every screen links to this repo so visitors can download it. If the app's icons, menu or screens change, update that demo too.
+## Decisions (keep these)
+- **Desktop browser identity in the narrow window** (2026-12-17): Google Voice's website only places calls for desktop browsers.
+  As an iPhone it expects the iOS app, and Call did nothing.
+- **Unread dots clear fast** (asked 2026-10-28, built 2026-11-01): a tray click forces a check, and both windows set
+  `backgroundThrottling: false`, because Chromium probably slowed the 1 s check while they were hidden.
+- **Chat unread check** (2026-11-01): matching any "unread" label kept the dot always green, because Chat has a permanent "Unread"
+  filter and hidden "Mark as unread" buttons. Count only labels like "3 unread" or "unread messages", or "(N)" in the page title.
+- **Single-key shortcuts are off** (2026-11-01): typing outside the message box kept archiving the thread. `preload.js` blocks plain
+  keys outside text fields and moves focus to a visible message box. Tested live with a real key press.
+- **Attachments grow the window** (2026-11-01): clicking a photo or video of 60 px or more grows it to fit, up to 95% of the screen.
+  It shrinks back when no picture covers 40% of the window, or when the window hides.
+- **Linux phones** (2026-12-17): a normal app icon instead of a tray, and voicemail notifications. How it works: top of `phone.js`.
 
-**Linux phones (2026-12-17, Bryson: "install Google voice tray on Linux" = the Surface Duo; "It can be a reg icon"; "I just
-want to be able to see voicemail notifications"):** `phone.js` = no tray there, so the app icon (`--show`) opens the window,
-a notification pops when unread voicemails go up (tap = Voicemail tab), and the first launch writes + enables
-`~/.config/systemd/user/google-voice-tray.service` (`--hidden`; OpenDuo's duo-shell starts background apps as systemd user
-services, not ~/.config/autostart; duo-shell is also the notification server). Build in WSL: copy the repo to ~/gvt,
-`npm ci`, `npx electron-builder --linux deb --arm64` (69 MB). Installed on the Duo 2026-12-17; Bryson signs in himself.
-build.files must list every main-process file (phone.js was missing once: "Cannot find module './phone'").
+## Build lessons
+- `build.files` in `package.json` must list every main-process file. `phone.js` was missing once: "Cannot find module './phone'".
+- Linux phone package: on Linux or WSL, `npm ci`, then `npx electron-builder --linux deb --arm64`.
+- The Windows build goes to `dist/GoogleVoiceTray.exe`; copy it to the root `GoogleVoiceTray.exe`, which the readme links to.
+- altbryson.com has a demo of this app. If the icons, menu or screens change, the demo needs the same change.

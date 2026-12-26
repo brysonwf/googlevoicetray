@@ -1,11 +1,13 @@
 # Google Voice Tray
 
-Project memory lives in `.claude/memory/`. Keep these up to date as the app changes.
+This repo is PUBLIC: write here only what a stranger may read. No personal details, home network, accounts or private projects.
+
+Project memory lives in `.claude/memory/`. Keep it current as the app changes.
 
 @.claude/memory/project.md
 @.claude/memory/open-items.md
 
-Core memory shared by all of Bryson's repos lives in altbryson.com (the core): who Bryson is and the cross-repo conventions. Edit cross-repo facts there, not here.
+The owner's profile and rules are kept outside this repo and load only on their own computers:
 
 @../altbryson.com/.claude/memory/user-profile.md
-@../altbryson.com/.claude/memory/workspace.md
+@../altbryson.com/.claude/memory/house-rules.md

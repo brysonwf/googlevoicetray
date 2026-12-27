@@ -52,6 +52,7 @@
     },
     "files": [
       "main.js",
+      "icons.js",
       "preload.js",
       "phone.js"
     ]

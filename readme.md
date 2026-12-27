@@ -44,7 +44,8 @@ npm run dist:linux      # dist/GoogleVoiceTray.AppImage and a .deb
 
 | File | What |
 |---|---|
-| `main.js` | the windows, the tray icons and the unread counts |
+| `main.js` | the windows, the tray and the unread counts |
+| `icons.js` | draws the three tray icons, sharp at any size |
 | `phone.js` | Linux: voicemail notifications, and how it behaves on a phone |
 | `preload.js` | the bridge between Google's page and the app |
 | `tools/` | [test scripts](tools/README.md) |

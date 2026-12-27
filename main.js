@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { createDynamicIcon, createChatIcon, createTriangleIcon, createWindowIcon, pictureSize } = require('./icons');
 
 let mainWindow;
 let chatWindow;
@@ -90,118 +91,6 @@ const customCSS = `
     order: -1 !important;
   }
 `;
-
-// Electron reads raw icon pixels as blue, green, red, alpha, with the colors already multiplied by the alpha.
-function paintPixel(buffer, idx, [r, g, b], alpha) {
-  [b, g, r].forEach((value, i) => { buffer[idx + i] = Math.round(value * alpha / 255); });
-  buffer[idx + 3] = alpha;
-}
-
-function createDynamicIcon(count) {
-  const width = 16;
-  const height = 16;
-  const buffer = Buffer.alloc(width * height * 4);
-
-  // Grey (#808080) for 0 unread; Bright Google Voice Green (#00C853) for >0
-  const hex = count > 0 ? '#00C853' : '#808080';
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-
-  // Anti-aliased circle scaled up to fill the 16x16 canvas
-  const centerX = 7.5;
-  const centerY = 7.5;
-  const radius = 7.8;
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const idx = (y * width + x) * 4;
-      const dist = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
-
-      if (dist <= radius) {
-        let alpha = 255;
-        if (dist > radius - 1) {
-          alpha = Math.round((radius - dist) * 255);
-        }
-        paintPixel(buffer, idx, [r, g, b], alpha);
-      }
-    }
-  }
-
-  return nativeImage.createFromBuffer(buffer, { width, height });
-}
-
-function createChatIcon(unreadCount = 0) {
-  const width = 16;
-  const height = 16;
-  const buffer = Buffer.alloc(width * height * 4);
-  const color = unreadCount > 0
-    ? { r: 0, g: 200, b: 83 }
-    : { r: 128, g: 128, b: 128 };
-
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const edgeDistance = Math.min(x - 1, y - 1, width - 2 - x, height - 2 - y);
-      if (edgeDistance >= 0) {
-        const idx = (y * width + x) * 4;
-        paintPixel(buffer, idx, [color.r, color.g, color.b], 255);
-      }
-    }
-  }
-
-  return nativeImage.createFromBuffer(buffer, { width, height });
-}
-
-function createTriangleIcon(count) {
-  const width = 16;
-  const height = 16;
-  const buffer = Buffer.alloc(width * height * 4);
-
-  // Grey (#808080) for 0 unread; Bright Google Voice Green (#00C853) for >0
-  const hex = count > 0 ? '#00C853' : '#808080';
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-
-  // Draw upside down triangle
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const idx = (y * width + x) * 4;
-      
-      // Upside down triangle: base at top, point at bottom
-      const topY = 2;
-      const bottomY = 14;
-      const leftX = 2;
-      const rightX = 14;
-      
-      // Check if point is inside triangle
-      const relY = y - topY;
-      const triangleHeight = bottomY - topY;
-      
-      if (relY >= 0 && relY <= triangleHeight) {
-        // Width at this Y level decreases as we go down
-        const widthAtY = (rightX - leftX) * (1 - relY / triangleHeight) / 2;
-        const centerX = 7.5;
-        const minX = centerX - widthAtY;
-        const maxX = centerX + widthAtY;
-        
-        if (x >= minX && x <= maxX) {
-          let alpha = 255;
-          // Smooth edges
-          if (x < minX + 1) {
-            alpha = Math.round((x - minX + 1) * 255);
-          } else if (x > maxX - 1) {
-            alpha = Math.round((maxX - x + 1) * 255);
-          }
-          
-          paintPixel(buffer, idx, [r, g, b], Math.min(alpha, 255));
-        }
-      }
-    }
-  }
-
-  return nativeImage.createFromBuffer(buffer, { width, height });
-}
 
 // Each poller defines window.__gvtCheckUnread so a tray click can run a check
 // immediately (CHECK_UNREAD_SCRIPT) instead of waiting for the next tick.
@@ -312,7 +201,7 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     title: "Google Voice",
-    icon: createDynamicIcon(0),
+    icon: createWindowIcon(),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -392,7 +281,7 @@ function createChatWindow() {
     show: false,
     autoHideMenuBar: true,
     title: 'Google Chat',
-    icon: createDynamicIcon(0),
+    icon: createWindowIcon(),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -627,8 +516,9 @@ function createTray() {
 // is a new picture for the panel and an error in the log.
 const shownCounts = new WeakMap();
 function showCount(tray, count, createIcon, tooltip) {
-  if (shownCounts.get(tray) === count) return;
-  shownCounts.set(tray, count);
+  const shown = `${count} at ${pictureSize()}`;      // also drawn again when the screen's scale changes
+  if (shownCounts.get(tray) === shown) return;
+  shownCounts.set(tray, shown);
   tray.setImage(createIcon(count));
   tray.setToolTip(tooltip);
 }

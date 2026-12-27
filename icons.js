@@ -1,4 +1,4 @@
-// The tray icons, drawn in code: a circle for messages, an upside-down triangle for voicemail, a square for Google Chat.
+// The tray icons, drawn in code: a speech bubble for messages, tape reels for voicemail, two bubbles for Google Chat.
 // Grey with nothing unread, green with something unread, clear everywhere else. All three fill the same box.
 const { nativeImage, screen } = require('electron');
 
@@ -9,10 +9,29 @@ const LARGE = 128;        // Linux takes one picture and scales it to its bar, s
 const FINE = 8;           // each pixel is checked at 8 x 8 points, which gives the smooth edges
 
 // Is this point inside the shape? x and y run from 0 to 1 across the icon's box, y downwards.
+const inBox = (x, y, [x0, y0, x1, y1], r) => {
+  const dx = Math.max(x0 + r - x, x - (x1 - r), 0);
+  const dy = Math.max(y0 + r - y, y - (y1 - r), 0);
+  return dx * dx + dy * dy <= r * r;
+};
+const inRing = (x, y, cx, cy) => {
+  const d = Math.hypot(x - cx, y - cy);
+  return d <= 0.25 && d >= 0.125;
+};
+// A speech bubble: a rounded box with a tail, pointing down on the left or the right.
+const inBubble = (x, y, box, tailX, dir) => inBox(x, y, box, 0.15) ||
+  (y >= box[3] - 0.02 && y <= box[3] + 0.2 && (x - tailX) * dir >= 0 && (x - tailX) * dir <= box[3] + 0.2 - y);
+
+const FRONT = [0.3, 0.32, 1, 0.8];
+const nearFront = (x, y) => inBox(x, y, [FRONT[0] - 0.08, FRONT[1] - 0.08, 1.1, 0.9], 0.2);
 const SHAPES = {
-  circle: (x, y) => (x - 0.5) ** 2 + (y - 0.5) ** 2 <= 0.25,
-  triangle: (x, y) => Math.abs(x - 0.5) <= (1 - y) / 2,
-  square: () => true
+  // messages: a speech bubble with two lines of text
+  circle: (x, y) => inBubble(x, y, [0, 0, 1, 0.8], 0.18, 1) &&
+    !inBox(x, y, [0.2, 0.2, 0.8, 0.33], 0.05) && !inBox(x, y, [0.2, 0.46, 0.62, 0.59], 0.05),
+  // voicemail: the two tape reels
+  triangle: (x, y) => inRing(x, y, 0.25, 0.47) || inRing(x, y, 0.75, 0.47) || (y >= 0.595 && y <= 0.72 && x >= 0.25 && x <= 0.75),
+  // chat: two speech bubbles
+  square: (x, y) => inBubble(x, y, FRONT, 0.84, -1) || (inBubble(x, y, [0, 0, 0.74, 0.5], 0.12, 1) && !nearFront(x, y))
 };
 
 // How much of this pixel the shape covers, from 0 to 1.

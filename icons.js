@@ -1,4 +1,4 @@
-// The tray icons, drawn in code: a speech bubble for messages, tape reels for voicemail, two bubbles for Google Chat.
+// The tray icons, drawn in code: a speech bubble for messages, a tape with two reels for voicemail, two bubbles for Google Chat.
 // Grey with nothing unread, green with something unread, clear everywhere else. All three fill the same box.
 const { nativeImage, screen } = require('electron');
 
@@ -16,8 +16,10 @@ const inBox = (x, y, [x0, y0, x1, y1], r) => {
 };
 const inRing = (x, y, cx, cy) => {
   const d = Math.hypot(x - cx, y - cy);
-  return d <= 0.25 && d >= 0.125;
+  return d <= 0.22 && d >= 0.1;
 };
+const inReels = (x, y) => inRing(x, y, 0.29, 0.47) || inRing(x, y, 0.71, 0.47) ||
+  (y >= 0.58 && y <= 0.69 && x >= 0.29 && x <= 0.71);
 // A speech bubble: a rounded box with a tail, pointing down on the left or the right.
 const inBubble = (x, y, box, tailX, dir) => inBox(x, y, box, 0.15) ||
   (y >= box[3] - 0.02 && y <= box[3] + 0.2 && (x - tailX) * dir >= 0 && (x - tailX) * dir <= box[3] + 0.2 - y);
@@ -26,12 +28,12 @@ const FRONT = [0.3, 0.32, 1, 0.8];
 const nearFront = (x, y) => inBox(x, y, [FRONT[0] - 0.08, FRONT[1] - 0.08, 1.1, 0.9], 0.2);
 const SHAPES = {
   // messages: a speech bubble with two lines of text
-  circle: (x, y) => inBubble(x, y, [0, 0, 1, 0.8], 0.18, 1) &&
+  messages: (x, y) => inBubble(x, y, [0, 0, 1, 0.8], 0.18, 1) &&
     !inBox(x, y, [0.2, 0.2, 0.8, 0.33], 0.05) && !inBox(x, y, [0.2, 0.46, 0.62, 0.59], 0.05),
-  // voicemail: the two tape reels
-  triangle: (x, y) => inRing(x, y, 0.25, 0.47) || inRing(x, y, 0.75, 0.47) || (y >= 0.595 && y <= 0.72 && x >= 0.25 && x <= 0.75),
+  // voicemail: the two tape reels, cut out of a cassette so it is as large as the other two
+  voicemail: (x, y) => inBox(x, y, [0, 0.06, 1, 0.94], 0.15) && !inReels(x, y),
   // chat: two speech bubbles
-  square: (x, y) => inBubble(x, y, FRONT, 0.84, -1) || (inBubble(x, y, [0, 0, 0.74, 0.5], 0.12, 1) && !nearFront(x, y))
+  chat: (x, y) => inBubble(x, y, FRONT, 0.84, -1) || (inBubble(x, y, [0, 0, 0.74, 0.5], 0.12, 1) && !nearFront(x, y))
 };
 
 // How much of this pixel the shape covers, from 0 to 1.
@@ -83,9 +85,9 @@ function draw(shape, unread, size) {
 }
 
 module.exports = {
-  createDynamicIcon: (count, size = pictureSize()) => draw('circle', count > 0, size),
-  createTriangleIcon: (count, size = pictureSize()) => draw('triangle', count > 0, size),
-  createChatIcon: (count = 0, size = pictureSize()) => draw('square', count > 0, size),
-  createWindowIcon: () => draw('circle', false, pictureSize(TRAY * 2)),
+  createDynamicIcon: (count, size = pictureSize()) => draw('messages', count > 0, size),
+  createTriangleIcon: (count, size = pictureSize()) => draw('voicemail', count > 0, size),
+  createChatIcon: (count = 0, size = pictureSize()) => draw('chat', count > 0, size),
+  createWindowIcon: () => draw('messages', false, pictureSize(TRAY * 2)),
   pictureSize
 };

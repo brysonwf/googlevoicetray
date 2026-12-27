@@ -6,9 +6,9 @@ and for Linux phones. It shows Google's own website and keeps you signed in. Not
 ## What it does
 
 - **Three tray icons**, each of which you can turn off (one always stays):
-  - a circle for messages: green with unread ones, grey without
-  - an upside-down triangle for voicemail: the same colors
-  - Google Chat, which opens Chat in its own, wider window
+  - a speech bubble for messages: green with unread ones, grey without
+  - a tape for voicemail: the same colors
+  - two speech bubbles for Google Chat, which opens Chat in its own, wider window
 - **Click an icon** and Google Voice opens on that tab, in a narrow phone-shaped window (375 x 667) next to the tray. Click again to
   hide it.
 - **Right-click an icon** to choose which icons show, turn "Auto-open on new messages" on or off, or quit.

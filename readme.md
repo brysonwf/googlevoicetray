@@ -6,7 +6,7 @@ and for Linux phones. It shows Google's own website and keeps you signed in. Not
 ## What it does
 
 - **Three tray icons**, each of which you can turn off (one always stays):
-  - a speech bubble for messages: green with unread ones, grey without
+  - a speech bubble for messages: green with unread ones, grey without (white on Linux, like the bar's own signs)
   - a tape for voicemail: the same colors
   - two speech bubbles for Google Chat, which opens Chat in its own, wider window
 - **Click an icon** and Google Voice opens on that tab, in a narrow phone-shaped window (375 x 667) next to the tray. Click again to

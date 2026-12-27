@@ -1,9 +1,12 @@
 // The tray icons, drawn in code: a speech bubble for messages, a tape with two reels for voicemail, two bubbles for Google Chat.
-// Grey with nothing unread, green with something unread, clear everywhere else. All three fill the same box.
+// Grey (Linux: white) with nothing unread, green with something unread, clear everywhere else. All three fill the same box.
 const { nativeImage, screen } = require('electron');
 
 const GREY = [0x80, 0x80, 0x80];
+const WHITE = [0xFF, 0xFF, 0xFF];
 const GREEN = [0x00, 0xC8, 0x53];
+// Linux bars show their own signs in white. Not taken from the desktop's light or dark setting: the bar can differ from it.
+const NOTHING_NEW = process.platform === 'linux' ? WHITE : GREY;
 const TRAY = 16;          // the size of a tray icon on a screen at 100%
 const LARGE = 128;        // Linux takes one picture and scales it to its bar, so it gets a large one
 const FINE = 8;           // each pixel is checked at 8 x 8 points, which gives the smooth edges
@@ -74,8 +77,7 @@ function pictureSize(size = TRAY) {
   return Math.round(size * screen.getPrimaryDisplay().scaleFactor);
 }
 
-function draw(shape, unread, size) {
-  const color = unread ? GREEN : GREY;
+function draw(shape, color, size) {
   const image = nativeImage.createFromBuffer(pixels(SHAPES[shape], color, size), { width: size, height: size });
   if (process.platform === 'darwin') {      // the Mac picks the picture that fits the screen
     const width = size * 2;
@@ -84,10 +86,12 @@ function draw(shape, unread, size) {
   return image;
 }
 
+const trayColor = (count) => (count > 0 ? GREEN : NOTHING_NEW);
+
 module.exports = {
-  createDynamicIcon: (count, size = pictureSize()) => draw('messages', count > 0, size),
-  createTriangleIcon: (count, size = pictureSize()) => draw('voicemail', count > 0, size),
-  createChatIcon: (count = 0, size = pictureSize()) => draw('chat', count > 0, size),
-  createWindowIcon: () => draw('messages', false, pictureSize(TRAY * 2)),
+  createDynamicIcon: (count, size = pictureSize()) => draw('messages', trayColor(count), size),
+  createTriangleIcon: (count, size = pictureSize()) => draw('voicemail', trayColor(count), size),
+  createChatIcon: (count = 0, size = pictureSize()) => draw('chat', trayColor(count), size),
+  createWindowIcon: () => draw('messages', GREY, pictureSize(TRAY * 2)),
   pictureSize
 };

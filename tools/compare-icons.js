@@ -9,7 +9,8 @@ const path = require('path');
 
 const ICONS = { createDynamicIcon: 'Messages', createTriangleIcon: 'Voicemail', createChatIcon: 'Google Chat' };
 const NAMES = Object.keys(ICONS);
-const COLORS = { 0: [0x80, 0x80, 0x80], 3: [0x00, 0xC8, 0x53] };
+const NOTHING_NEW = process.platform === 'linux' ? [0xFF, 0xFF, 0xFF] : [0x80, 0x80, 0x80];
+const COLORS = { 0: NOTHING_NEW, 3: [0x00, 0xC8, 0x53] };
 const WINDOWS = { 16: '100%', 24: '150%', 32: '200%' };
 const LINUX = 128;
 const BARS = ['#1b1e25', '#eff0f1'];
@@ -49,7 +50,7 @@ function check({ title, icons }) {
       const good = found.every((f) => f.corners && !f.wrong);
       ok = ok && good;
       const boxes = found.map((f, i) => `${ICONS[NAMES[i]]} ${f.width}x${f.height}`).join(', ');
-      console.log(`${title}, ${size} px, ${count ? 'green' : 'grey'}: ${boxes}: ${good ? 'colors and corners ok' : 'WRONG'}`);
+      console.log(`${title}, ${size} px, ${count ? 'unread' : 'nothing new'}: ${boxes}: ${good ? 'colors and corners ok' : 'WRONG'}`);
     }
   }
   return ok;

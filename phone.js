@@ -46,7 +46,7 @@ function start(win, open) {
   else win.show();
 }
 
-// Called with every unread voicemail count; returns it (main.js keeps it as previousVoicemailCount).
+// Called with every unread voicemail count.
 function voicemail(count) {
   const more = lastVoicemail !== null && count > lastVoicemail;
   if (process.platform === 'linux' && more && Notification.isSupported()) {
@@ -56,7 +56,6 @@ function voicemail(count) {
     n.show();
   }
   lastVoicemail = count;
-  return count;
 }
 
 module.exports = { start, isPhone, voicemail };

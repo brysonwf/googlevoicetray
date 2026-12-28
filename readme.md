@@ -5,19 +5,17 @@ and for Linux phones. It shows Google's own website and keeps you signed in. Not
 
 ## What it does
 
-- **Three tray icons**, each of which you can turn off (one always stays):
-  - a speech bubble for messages: green with unread ones, grey without (white on Linux, like the bar's own signs)
-  - a tape for voicemail: the same colors
-  - two speech bubbles for Google Chat, which opens Chat in its own, wider window
-- **Click an icon** and Google Voice opens on that tab, in a narrow phone-shaped window (375 x 667) next to the tray. Click again to
+- **One tray icon, a plain dot:** grey with nothing unread, green with unread texts, missed calls or voicemail. Point at it to see how
+  many of each.
+- **Click the dot** and Google Voice opens on Messages, in a narrow phone-shaped window (375 x 667) next to the tray. Click again to
   hide it.
-- **Right-click an icon** to choose which icons show, turn "Auto-open on new messages" on or off, or quit.
+- **Right-click the dot** to open Messages or Voicemail, turn "Auto-open on new messages" on or off, or quit.
 - **Calls** work in the narrow window.
 - **Photos and videos:** click one and the window grows to fit it, then shrinks back.
 - Google Voice's single-key shortcuts are off, so typing never triggers one by accident.
 - Only one copy runs at a time.
 
-**On Linux** the windows are normal ones with a title bar, placed by the desktop, that you can move and resize. You also get a notification for each new voicemail; tap it to open Voicemail.
+**On Linux** the window is a normal one with a title bar, placed by the desktop, that you can move and resize. You also get a notification for each new voicemail; tap it to open Voicemail.
 
 **On a Linux phone** (Phosh, Plasma Mobile, OpenDuo) it is a normal app instead of a tray icon. After the first start it also runs in
 the background from login, so voicemail notifications arrive.
@@ -44,8 +42,10 @@ npm run dist:linux      # dist/GoogleVoiceTray.AppImage and a .deb
 
 | File | What |
 |---|---|
-| `main.js` | the windows, the tray and the unread counts |
-| `icons.js` | draws the three tray icons, sharp at any size |
+| `main.js` | the window, the tray dot and the unread counts |
+| `page-scripts.js` | what the app adds to Google's page: styles and the unread check |
+| `window-size.js` | dragging the top edge, and growing to fit a photo |
+| `icons.js` | draws the dot, sharp at any size |
 | `phone.js` | Linux: voicemail notifications, and how it behaves on a phone |
 | `preload.js` | the bridge between Google's page and the app |
 | `tools/` | [test scripts](tools/README.md) |

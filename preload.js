@@ -1,8 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  sendUnreadCounts: (messagesCount, voicemailCount) => ipcRenderer.send('update-unread-counts', messagesCount, voicemailCount),
-  sendChatUnreadCount: (unreadCount) => ipcRenderer.send('update-chat-unread-count', unreadCount)
+  sendUnreadCounts: (messagesCount, voicemailCount, callsCount) =>
+    ipcRenderer.send('update-unread-counts', messagesCount, voicemailCount, callsCount)
 });
 
 // Turn off Google Voice's single-key shortcuts (e = archive, # = delete, ...).

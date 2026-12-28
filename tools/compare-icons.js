@@ -1,4 +1,4 @@
-// Draws the tray icons of several versions in one picture and checks the pixels that really come out.
+// Draws the tray dot of several versions in one picture and checks the pixels that really come out.
 // Usage: npx electron tools/compare-icons.js <out.png> "Old=old-main.js" "New=icons.js" ...
 // A version is an icons.js, or a main.js from before 2026-12-27 (it drew the icons itself). The checks run on the icons.js ones.
 // It runs only the icon functions: no tray, no Google pages, no profile.
@@ -7,9 +7,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const ICONS = { createDynamicIcon: 'Messages', createTriangleIcon: 'Voicemail', createChatIcon: 'Google Chat' };
-const NAMES = Object.keys(ICONS);
-const NOTHING_NEW = process.platform === 'linux' ? [0xFF, 0xFF, 0xFF] : [0x80, 0x80, 0x80];
+const NAMES = ['createDynamicIcon'];      // in older versions this is the icon for messages
+const NOTHING_NEW = [0x80, 0x80, 0x80];
 const COLORS = { 0: NOTHING_NEW, 3: [0x00, 0xC8, 0x53] };
 const WINDOWS = { 16: '100%', 24: '150%', 32: '200%' };
 const LINUX = 128;
@@ -49,7 +48,7 @@ function check({ title, icons }) {
       const found = NAMES.map((n) => measure(icons[n](count, size), size, COLORS[count]));
       const good = found.every((f) => f.corners && !f.wrong);
       ok = ok && good;
-      const boxes = found.map((f, i) => `${ICONS[NAMES[i]]} ${f.width}x${f.height}`).join(', ');
+      const boxes = found.map((f) => `${f.width}x${f.height}`).join(', ');
       console.log(`${title}, ${size} px, ${count ? 'unread' : 'nothing new'}: ${boxes}: ${good ? 'colors and corners ok' : 'WRONG'}`);
     }
   }
@@ -63,12 +62,12 @@ const bars = (v, size, shown) => BARS.map((color) => [0, 3].map((count) =>
   `<div class="bar" style="background:${color}">${NAMES.map((n) => img(v, n, count, size, shown)).join('')}</div>`).join('')).join('');
 
 function column(v) {
-  const mixed = (size, shown) => BARS.map((color) => `<div class="bar" style="background:${color}">${NAMES.map((n, i) =>
-    img(v, n, i === 1 ? 0 : 3, size, shown)).join('')}</div>`).join('');
+  const mixed = (size, shown) => BARS.map((color) => `<div class="bar" style="background:${color}">${[0, 3].map((count) =>
+    img(v, NAMES[0], count, size, shown)).join('')}</div>`).join('');
   const small = Object.entries(WINDOWS).map(([size, scale]) =>
     `<div class="row"><span>${scale}</span>${mixed(Number(size), Number(size))}</div>`).join('');
   return `<section><h2>${v.title}</h2><h3>In the bar</h3><div class="row">${bars(v, LINUX, 44)}</div>
-    <h3>Close up: messages, voicemail, chat</h3>${mixed(LINUX, 112)}<h3>Windows tray, real size</h3>${small}</section>`;
+    <h3>Close up: nothing unread, unread</h3>${mixed(LINUX, 112)}<h3>Windows tray, real size</h3>${small}</section>`;
 }
 
 const CSS = `body{margin:0;padding:28px 32px;font:16px Segoe UI,sans-serif;background:#fff;color:#111}h1{margin:0 0 18px;font-size:28px}
@@ -81,7 +80,7 @@ async function picture(versions) {
   const options = { width, height: 940, useContentSize: true, show: false, webPreferences: { offscreen: true } };
   const win = new BrowserWindow(options);
   const page = path.join(app.getPath('userData'), 'sheet.html');
-  fs.writeFileSync(page, `<meta charset="utf8"><style>${CSS}</style><h1>Google Voice Tray icons</h1><main>${versions.map(column).join('')}</main>`);
+  fs.writeFileSync(page, `<meta charset="utf8"><style>${CSS}</style><h1>Google Voice Tray dot</h1><main>${versions.map(column).join('')}</main>`);
   await win.loadFile(page);
   await new Promise((done) => setTimeout(done, 800));
   fs.writeFileSync(outFile, (await win.webContents.capturePage()).toPNG());

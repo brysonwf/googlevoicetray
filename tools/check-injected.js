@@ -1,9 +1,8 @@
-// Checks that the scripts main.js injects into the Voice/Chat pages parse.
-// Usage: node tools/check-injected.js main.js
-const s = require('fs').readFileSync(process.argv[2], 'utf8');
-for (const name of ['domPollerScript', 'chatUnreadPollerScript']) {
-  const lit = s.match(new RegExp('const ' + name + ' = (`[\\s\\S]*?`);'))[1];
-  const code = eval(lit);           // the actual string Electron injects
+// Checks that the scripts the app injects into the Voice page parse.
+// Usage: node tools/check-injected.js
+const { CHECK_UNREAD_SCRIPT, domPollerScript, navigateScript } = require('../page-scripts');
+const scripts = { CHECK_UNREAD_SCRIPT, domPollerScript, 'navigateScript(messages)': navigateScript('messages') };
+for (const [name, code] of Object.entries(scripts)) {
   new Function(code);               // throws on syntax error
   console.log(name, 'OK');
 }

@@ -1,32 +1,29 @@
-// Lists what the unread pollers would match on the live Voice and Chat pages,
+// Lists what the unread poller would match on the live Voice page,
 // so selectors can be fixed from real markup instead of guesses.
 //
 // 1. Start the app with a debugging port:  npx electron . --remote-debugging-port=9333
 // 2. Run:  node tools/inspect-unread.js [port]
 //
-// Prints each page's title and every element whose aria-label contains "unread"
+// Prints the page's title and every element whose aria-label contains "unread"
 // (tag, role, label, whether it's visible). It reads labels only, not message text.
 
-// 3. Optional: node tools/inspect-unread.js 9333 main.js
-//    also runs the pollers from that main.js on each page (without touching the
-//    tray) and prints what they would report, to test a selector change live.
+// 3. Optional: node tools/inspect-unread.js 9333 page-scripts.js
+//    also runs the poller from that file on the page (without touching the
+//    tray) and prints what it would report, to test a selector change live.
 
-const fs = require('fs');
+const path = require('path');
 const port = process.argv[2] || '9333';
-const mainJs = process.argv[3];
+const scriptFile = process.argv[3];
 
-// Turns a poller script from main.js into a one-shot expression that returns
+// Turns the poller script into a one-shot expression that returns
 // what it would send to the tray, instead of sending it.
-function dryRun(name) {
-  const src = fs.readFileSync(mainJs, 'utf8');
-  const literal = src.match(new RegExp('const ' + name + ' = (`[\\s\\S]*?`);'))[1];
-  const script = eval(literal)
+function dryRun() {
+  const script = require(path.resolve(scriptFile)).domPollerScript
     .replace(/window\.electronAPI/g, '__api')
     .replace(/window\.__gvtCheckUnread/g, '__check')
     .replace(/setInterval\([^;]*\);/g, '');
   return `(() => { const sent = []; const __api = {
-    sendUnreadCounts: (m, v) => sent.push({ messages: m, voicemail: v }),
-    sendChatUnreadCount: (c) => sent.push({ chat: c }) };
+    sendUnreadCounts: (m, v) => sent.push({ messages: m, voicemail: v }) };
     let __check; ${script}; return JSON.stringify(sent); })()`;
 }
 
@@ -65,10 +62,7 @@ async function evaluate(wsUrl, expression) {
   for (const t of targets.filter((x) => x.type === 'page' && /google\.com/.test(x.url))) {
     console.log(`\n=== ${t.url}`);
     console.log(JSON.stringify(JSON.parse(await evaluate(t.webSocketDebuggerUrl, probe)), null, 2));
-    if (mainJs) {
-      const poller = /chat\.google/.test(t.url) ? 'chatUnreadPollerScript' : 'domPollerScript';
-      console.log(`${poller} would report:`, await evaluate(t.webSocketDebuggerUrl, dryRun(poller)));
-    }
+    if (scriptFile) console.log('the poller would report:', await evaluate(t.webSocketDebuggerUrl, dryRun()));
   }
 })().catch((error) => {
   console.error('Probe failed (is the app running with --remote-debugging-port?):', error.message);

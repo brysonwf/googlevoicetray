@@ -1,6 +1,6 @@
 {
   "name": "google-voice-tray",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Google Voice System Tray App",
   "homepage": "https://github.com/brysonwf/googlevoicetray",
   "author": "brysonwf",
@@ -53,6 +53,8 @@
     "files": [
       "main.js",
       "icons.js",
+      "page-scripts.js",
+      "window-size.js",
       "preload.js",
       "phone.js"
     ]

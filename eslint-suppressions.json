@@ -6,16 +6,5 @@
     "max-len": {
       "count": 4
     }
-  },
-  "main.js": {
-    "max-len": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }

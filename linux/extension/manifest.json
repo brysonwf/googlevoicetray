@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Google Voice dot",
+  "description": "Passes the number of unread texts, missed calls and voicemails to the dot by the clock. Nothing else.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA33Dg1cPWe7G/zf7iHekeYNF76s3FXalCyBp3TXH5A6T3ZapVLZznE193c7Ebv5GEnTbYuH36fAgsnfe3CUHTvUohNWhohqalBuZ5qhNyfa5sbi1C7gkVs6PtjMTuZKAlxKYjYKrQc23hgIxQEbBZzW3C7gwxS+35WONjZAqoHULTr3Yo0y9VKNaBcfNIzus+C07vLI1yJp7wn6MP1++s60Q+M+jSQ3O9/jfOq49Wl5uquGgoqXDFNth/LRsPe7LdFDkyOrpkfCC+MgwiLI92b1P4YmpcIVUDZfZpoI/WCmp5vw+dd00g38d1QnaGloozg8Y6TISCeE2SW1I8GqPyqwIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://voice.google.com/*"], "js": ["content.js"] }]
+}

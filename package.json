@@ -1,6 +1,6 @@
 {
   "name": "google-voice-tray",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Google Voice System Tray App",
   "homepage": "https://github.com/brysonwf/googlevoicetray",
   "author": "brysonwf",
@@ -10,7 +10,7 @@
     "dist": "electron-builder",
     "dist:win": "electron-builder --win portable",
     "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
+    "dist:linux": "electron-builder -c.productName=GoogleVoiceTray --linux"
   },
   "build": {
     "appId": "com.googlevoice.trayapp",
@@ -40,6 +40,10 @@
         "deb"
       ],
       "category": "Utility",
+      "icon": "linux-icons",
+      "desktop": {
+        "Name": "Google Voice Tray"
+      },
       "maintainer": "brysonwf <brysonwf@users.noreply.github.com>",
       "synopsis": "Google Voice with voicemail notifications",
       "executableArgs": [
@@ -60,7 +64,7 @@
     ]
   },
   "devDependencies": {
-    "electron": "^30.0.0",
+    "electron": "^45.8.3",
     "electron-builder": "^24.13.3"
   }
 }

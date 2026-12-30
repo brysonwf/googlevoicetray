@@ -17,6 +17,9 @@ and for Linux phones. It shows Google's own website and keeps you signed in. Not
 
 **On Linux** the window is a normal one with a title bar, placed by the desktop, that you can move and resize. You also get a notification for each new voicemail; tap it to open Voicemail.
 
+**Signing in:** the app tells Google truthfully what it is: this app, on your system, with its real browser version. Google may answer "This browser or app may
+not be secure" and refuse the sign-in. Then use Google Voice in your normal browser.
+
 **On a Linux phone** (Phosh, Plasma Mobile, OpenDuo) it is a normal app instead of a tray icon. After the first start it also runs in
 the background from login, so voicemail notifications arrive.
 
@@ -36,6 +39,7 @@ npm start               # run it without building
 npm run dist:win        # dist/GoogleVoiceTray.exe
 npm run dist:mac        # dist/GoogleVoiceTray.dmg and a .zip
 npm run dist:linux      # dist/GoogleVoiceTray.AppImage and a .deb
+npm run dist:linux -- deb --arm64      # the .deb for a Linux phone
 ```
 
 ## Files
@@ -46,6 +50,7 @@ npm run dist:linux      # dist/GoogleVoiceTray.AppImage and a .deb
 | `page-scripts.js` | what the app adds to Google's page: styles and the unread check |
 | `window-size.js` | dragging the top edge, and growing to fit a photo |
 | `icons.js` | draws the dot, sharp at any size |
+| `linux-icons/` | the app icon on Linux, drawn by `tools/make-linux-icon.js` |
 | `phone.js` | Linux: voicemail notifications, and how it behaves on a phone |
 | `preload.js` | the bridge between Google's page and the app |
 | `tools/` | [test scripts](tools/README.md) |

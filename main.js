@@ -17,9 +17,9 @@ const WINDOW_STYLE = process.platform === 'linux'
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fvoice.google.com%2F';
 const TASKBAR_CLEARANCE = 8;
 const SCREEN_EDGE_CLEARANCE = 12;
-// The narrow window keeps a phone-sized viewport but a DESKTOP browser identity: Google Voice's website only places
-// calls for desktop browsers (as an iPhone it expects the iOS app, and Call did nothing; Bryson 2026-12-17).
-const DESKTOP_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+// The browser identity is Electron's own, untouched: the system it really runs on, the real browser version and this app's name.
+// It is a desktop identity in a phone-sized window: Google Voice's website only places calls for desktop browsers
+// (as an iPhone it expects the iOS app, and Call did nothing; Bryson 2026-12-17).
 
 function getSettingsPath() {
   return path.join(app.getPath('userData'), 'settings.json');
@@ -100,7 +100,6 @@ function createWindow() {
     }
   });
 
-  mainWindow.webContents.setUserAgent(DESKTOP_USER_AGENT);
   // Signed out, Google Voice shows its sales page: the sign-in page instead. Once: an account without Voice ends there too.
   mainWindow.webContents.once('did-navigate', (_event, url) => {
     if (new URL(url).hostname === 'workspace.google.com') mainWindow.loadURL(SIGN_IN_URL);
